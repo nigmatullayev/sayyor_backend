@@ -1,0 +1,78 @@
+# LOYIHA: SAYYOR - XIZMATLAR BOZORI (MARKETPLACE)
+
+## 1. Loyihaning Maqsadi (TZ)
+Sayyor - bu xizmat ko'rsatuvchi ustalar (Masters) va mijozlarni (Clients) geo-lokatsiya asosida bog'laydigan platforma. Loyihaning asosiy maqsadi foydalanuvchilarga o'ziga yaqin hududdagi ishonchli ustalarni topish, ular bilan gaplashish va xizmat sifatini baholash imkonini berishdir.
+
+### Asosiy Funksionallar:
+*   **Dual Role System**: Bir foydalanuvchi ham mijoz, ham usta bo'lishi mumkin.
+*   **OTP Autentifikatsiya**: Telegram bot orqali xavfsiz kirish tizimi.
+*   **Geo-Search**: Masofa (radius) bo'yicha ustalarni qidirish.
+*   **Buyurtmalar Boshqaruvi**: Statuslar orqali buyurtma hayotiy siklini boshqarish.
+*   **Chat**: Mijoz va usta o'rtasida real-vaqt rejimida muloqot (kontakt bloklash xususiyati bilan).
+*   **Reyting**: Ikki tomonlama (Mijoz <-> Usta) baholash tizimi.
+*   **Moliya**: Buyurtma tugagach avtomatik komissiya hisoblash va daromadlar statistikasi.
+
+---
+
+## 2. API Tahlili (Endpointlar vazifasi)
+
+### 🔐 AUTH (Autentifikatsiya)
+- `POST /auth/send-otp`: Telefon raqamga Telegram orqali 6 xonali kod yuboradi.
+- `POST /auth/verify-otp`: Kodni tekshirib, foydalanuvchini login/register qiladi va JWT token beradi.
+- `POST /auth/refresh`: Access tokenni yangilash uchun ishlatiladi.
+
+### 👤 USER (Mijoz profili)
+- `GET /user/profile`: Shaxsiy profil ma'lumotlarini olish.
+- `PUT /user/profile`: Ism, rasm, shahar va geo-koordinatalarni yangilash.
+- `GET /user/{id}`: Boshqa foydalanuvchining ochiq profilini ko'rish.
+- `POST /user/rate/{id}`: Tugallangan buyurtma uchun boshqa tomonga baho berish.
+- `GET /user/cities`: O'zbekiston shaharlari ro'yxatini olish.
+
+### 🛠 MASTER (Usta profili)
+- `GET /master/profile`: Ustaning bio, narxlari va reytingini ko'rish.
+- `PUT /master/profile`: Professional ma'lumotlarni tahrirlash.
+- `POST /master/categories`: Usta qaysi kategoriyalarda xizmat ko'rsatishini belgilash.
+- `GET /master/dashboard`: Umumiy statistika (daromadlar va buyurtmalar soni).
+- `GET /master/earnings`: Barcha olingan daromadlar va komissiyalar hisoboti.
+- `PATCH /master/availability`: "Bo'sh/Band" holatini o'zgartirish.
+
+### 📋 SERVICES (Xizmatlar)
+- `GET /services`: Barcha xizmatlarni qidirish va filterlash.
+- `POST /services`: Usta o'z xizmatini (narxi bilan) yaratishi.
+- `GET /services/{id}`: Xizmat haqida to'liq ma'lumot.
+- `GET /services/meta/categories`: Barcha mavjud kategoriyalar ro'yxati.
+
+### 📦 ORDERS (Buyurtmalar)
+- `POST /orders/`: Yangi buyurtma yaratish.
+- `GET /orders/my-orders`: Mijoz yoki usta o'z buyurtmalarini ko'rishi.
+- `PATCH /orders/{id}/status`: Buyurtma statusini o'zgartirish (accepted, in_progress, completed, cancelled).
+- `DELETE /orders/{id}`: Buyurtmani bekor qilish.
+
+### 🔍 SEARCH (Qidiruv)
+- `GET /search/masters`: Geo-lokatsiya (lat/long) va radius bo'yicha ustalarni qidirish.
+- `GET /search/services`: Ma'lum bir kategoriya bo'yicha xizmat turlarini qidirish.
+
+### 💬 CHAT (Muloqot)
+- `POST /chat/send`: Buyurtma doirasida xabar yuborish (Kontakt ma'lumotlari order accepted bo'lguncha avtomatik bloklanadi).
+- `GET /chat/{order_id}`: Suhbat tarixini ko'rish.
+- `GET /chat/unread/count`: O'qilmagan xabarlar sonini olish.
+
+---
+
+## 3. Loyiha Strukturasi (Arxitektura)
+
+sayyor_backend/
+├── app/
+│   ├── routers/          # API endpointlar (Route layer)
+│   │   ├── auth.py       # Login/Register logikasi
+│   │   ├── orders.py     # Buyurtmalar boshqaruvi
+│   │   └── ...           # Boshqa modullar
+│   ├── services/         # Biznes logika (OrderService va boshqalar)
+│   ├── database.py       # SQLAlchemy modellar va Bazaga ulanish
+│   ├── schemas.py        # Pydantic modellar (Request/Response validation)
+│   ├── auth.py           # JWT token va Role-based access control
+│   └── telegram_bot.py   # Bot orqali OTP yuborish funksiyalari
+├── main.py               # Loyihani ishga tushirish nuqtasi (Entry point)
+├── .env                  # Maxfiy sozlamalar (Tokenlar, DB_URL)
+├── requirements.txt      # Kutubxonalar ro'yxati
+└── sayyor.db             # SQLite ma'lumotlar bazasi

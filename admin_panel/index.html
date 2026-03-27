@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sayyor Admin Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">Sayyor Admin Panel</div>
+      <div class="auth">
+        <input id="adminKey" type="password" placeholder="X-Admin-Key" />
+        <button id="saveKey">Saqlash</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="cards">
+        <div class="card" id="statsCategories">Categories: <span>0</span></div>
+        <div class="card" id="statsServices">Services: <span>0</span></div>
+        <div class="card" id="statsRequests">Requests: <span>0</span></div>
+      </section>
+
+      <section class="tabs">
+        <button class="tab active" data-tab="categories">Categories</button>
+        <button class="tab" data-tab="services">Services</button>
+        <button class="tab" data-tab="requests">Service Requests</button>
+      </section>
+
+      <section class="panel" id="panel-categories">
+        <div class="panel-header">
+          <h2>Categories</h2>
+          <button id="refreshCategories">Yangilash</button>
+        </div>
+        <div class="list" id="categoriesList"></div>
+      </section>
+
+      <section class="panel hidden" id="panel-services">
+        <div class="panel-header">
+          <h2>Services</h2>
+          <button id="refreshServices">Yangilash</button>
+        </div>
+        <div class="list" id="servicesList"></div>
+      </section>
+
+      <section class="panel hidden" id="panel-requests">
+        <div class="panel-header">
+          <h2>Service Requests</h2>
+          <button id="refreshRequests">Yangilash</button>
+        </div>
+        <div class="list" id="requestsList"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
